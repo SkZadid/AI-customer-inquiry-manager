@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Get a Quote — Client Acquisition Form</title>
+    <meta name="description"
+        content="Submit your project inquiry and get scored instantly. We handle Web Automation, AI Systems, Integration, and Custom Development projects.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ─── Reset & Base ─── */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-start: #0f0c29;
+            --bg-mid: #302b63;
+            --bg-end: #24243e;
+            --glass-bg: rgba(255, 255, 255, 0.06);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+            --accent: #7c5bf5;
+            --accent-glow: rgba(124, 91, 245, 0.45);
+            --text: #e8e6f0;
+            --text-muted: #9d99b3;
+            --success: #34d399;
+            --error: #f87171;
+            --radius: 16px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--bg-start), var(--bg-mid), var(--bg-end));
+            color: var(--text);
+            overflow-x: hidden;
+            padding: 24px;
+        }
+
+        /* ─── Animated Background Orbs ─── */
+        body::before,
+        body::after {
+            content: '';
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.35;
+            pointer-events: none;
+            animation: float 12s ease-in-out infinite alternate;
+        }
+
+        body::before {
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, #7c5bf5, transparent 70%);
+            top: -120px;
+            left: -100px;
+        }
+
+        body::after {
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, #22d3ee, transparent 70%);
+            bottom: -80px;
+            right: -60px;
+            animation-delay: -6s;
+        }
+
+        @keyframes float {
+            to {
+                transform: translate(60px, 40px) scale(1.12);
+            }
+        }
+
+        /* ─── Card ─── */
+        .card {
+            width: 100%;
+            max-width: 560px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px) saturate(1.6);
+            -webkit-backdrop-filter: blur(24px) saturate(1.6);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            box-shadow: var(--glass-shadow);
+            padding: 40px 36px;
+            position: relative;
+            z-index: 1;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ─── Header ─── */
+        .card-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .card-header .icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--accent), #22d3ee);
+            margin-bottom: 16px;
+            box-shadow: 0 4px 24px var(--accent-glow);
+        }
+
+        .card-header .icon svg {
+            width: 28px;
+            height: 28px;
+            fill: #fff;
+        }
+
+        .card-header h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 6px;
+        }
+
+        .card-header p {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* ─── Form Fields ─── */
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            color: var(--text);
+            transition: var(--transition);
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: rgba(255, 255, 255, 0.25);
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        input.invalid,
+        textarea.invalid,
+        select.invalid {
+            border-color: var(--error);
+            box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.25);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Select arrow */
+        .select-wrap {
+            position: relative;
+        }
+
+        .select-wrap::after {
+            content: '▾';
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+            font-size: 0.9rem;
+        }
+
+        select option {
+            background: #302b63;
+            color: var(--text);
+        }
+
+        .field-error {
+            font-size: 0.75rem;
+            color: var(--error);
+            margin-top: 6px;
+            display: none;
+        }
+
+        .field-error.visible {
+            display: block;
+        }
+
+        /* ─── Score Preview Badge ─── */
+        .score-hint {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .score-badge {
+            font-size: 0.72rem;
+            font-weight: 500;
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .score-badge.hot {
+            border-color: rgba(239, 68, 68, 0.5);
+            color: #f87171;
+            background: rgba(239, 68, 68, 0.08);
+        }
+
+        .score-badge.warm {
+            border-color: rgba(251, 146, 60, 0.5);
+            color: #fb923c;
+            background: rgba(251, 146, 60, 0.08);
+        }
+
+        .score-badge.cold {
+            border-color: rgba(99, 179, 237, 0.5);
+            color: #93c5fd;
+            background: rgba(99, 179, 237, 0.08);
+        }
+
+        /* ─── Submit Button ─── */
+        .btn-submit {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: #fff;
+            background: linear-gradient(135deg, var(--accent), #6048d4);
+            box-shadow: 0 4px 20px var(--accent-glow);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 28px var(--accent-glow);
+        }
+
+        .btn-submit:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        /* ─── Spinner ─── */
+        .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2.5px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        .btn-submit.loading .spinner {
+            display: block;
+        }
+
+        .btn-submit.loading .btn-label {
+            display: none;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ─── Status Messages ─── */
+        .status-msg {
+            text-align: center;
+            padding: 18px;
+            border-radius: 12px;
+            font-size: 0.92rem;
+            font-weight: 500;
+            margin-top: 20px;
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+            line-height: 1.5;
+        }
+
+        .status-msg.visible {
+            display: block;
+        }
+
+        .status-msg.success {
+            background: rgba(52, 211, 153, 0.12);
+            border: 1px solid rgba(52, 211, 153, 0.3);
+            color: var(--success);
+        }
+
+        .status-msg.error {
+            background: rgba(248, 113, 113, 0.12);
+            border: 1px solid rgba(248, 113, 113, 0.3);
+            color: var(--error);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+        }
+
+        /* ─── Divider ─── */
+        .divider {
+            border: none;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            margin: 24px 0;
+        }
+
+        /* ─── Footer ─── */
+        .card-footer {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            opacity: 0.7;
+        }
+
+        /* ─── Responsive ─── */
+        @media (max-width: 520px) {
+            .card {
+                padding: 28px 20px;
+            }
+
+            .card-header h1 {
+                font-size: 1.35rem;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+        <div class="card-header">
+            <div class="icon">
+                <svg viewBox="0 0 24 24">
+                    <path
+                        d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2m0 14H5.2L4 17.2V4h16v12" />
+                </svg>
+            </div>
+            <h1>Let's Work Together</h1>
+            <p>Tell us about your project and get scored & prioritized instantly by AI.</p>
+        </div>
+
+        <div class="score-hint">
+            <span class="score-badge hot">🔥 Hot Lead — 70+ pts</span>
+            <span class="score-badge warm">🟠 Warm Lead — 40+ pts</span>
+            <span class="score-badge cold">❄️ Cold Lead — &lt;40 pts</span>
+        </div>
+
+        <form id="inquiryForm" novalidate>
+
+            <!-- Row 1: Name + Email -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="name">Full Name *</label>
+                    <input type="text" id="name" name="name" placeholder="John Doe" required autocomplete="name">
+                    <div class="field-error" id="nameError">Please enter your name.</div>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email Address *</label>
+                    <input type="email" id="email" name="email" placeholder="john@example.com" required
+                        autocomplete="email">
+                    <div class="field-error" id="emailError">Please enter a valid email.</div>
+                </div>
+            </div>
+
+            <!-- Row 2: Company + Budget -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="company">Company / Brand</label>
+                    <input type="text" id="company" name="company" placeholder="Acme Corp (optional)"
+                        autocomplete="organization">
+                </div>
+                <div class="form-group">
+                    <label for="budget">Budget Range</label>
+                    <div class="select-wrap">
+                        <select id="budget" name="budget">
+                            <option value="Not specified">Not sure yet</option>
+                            <option value="Under $1,000">Under $1,000</option>
+                            <option value="$1,000 - $5,000">$1,000 – $5,000</option>
+                            <option value="$5,000 - $10,000">$5,000 – $10,000</option>
+                            <option value="$10,000 - $25,000">$10,000 – $25,000</option>
+                            <option value="$25,000+">$25,000+</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 3: Project Type + Urgency -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="projectType">Project Type</label>
+                    <div class="select-wrap">
+                        <select id="projectType" name="projectType">
+                            <option value="general">General Inquiry</option>
+                            <option value="automation">Workflow Automation</option>
+                            <option value="ai">AI / LLM Integration</option>
+                            <option value="web">Web App / Dashboard</option>
+                            <option value="integration">API / Integration</option>
+                            <option value="consulting">Consulting / Strategy</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="urgency">Urgency</label>
+                    <div class="select-wrap">
+                        <select id="urgency" name="urgency">
+                            <option value="low">Low — Just exploring</option>
+                            <option value="medium" selected>Medium — Within a month</option>
+                            <option value="high">High — Within 1–2 weeks</option>
+                            <option value="urgent">Urgent — ASAP</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="divider">
+
+            <!-- Message -->
+            <div class="form-group">
+                <label for="message">Tell Me About Your Project *</label>
+                <textarea id="message" name="message"
+                    placeholder="Describe your project goals, challenges, or what kind of automation/system you need built..."
+                    required></textarea>
+                <div class="field-error" id="messageError">Please describe your project (min. 10 characters).</div>
+            </div>
+
+            <button type="submit" class="btn-submit" id="submitBtn">
+                <span class="btn-label">🚀 Submit Inquiry</span>
+                <div class="spinner"></div>
+            </button>
+        </form>
+
+        <div class="status-msg" id="statusMsg"></div>
+
+        <div class="card-footer">
+            ⚡ Powered by AI + n8n Automation &bull; Response within 24 hours
+        </div>
+    </div>
+
+    <script>
+        // ════════════════════════════════════════════════════════════
+        //  CONFIGURATION — n8n Webhook URL (test mode path)
+        // ════════════════════════════════════════════════════════════
+        const WEBHOOK_URL = 'https://n8n.scalewithaibd.com/webhook/lead-capture';
+
+        // ── DOM refs ──
+        const form = document.getElementById('inquiryForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const statusMsg = document.getElementById('statusMsg');
+
+        const textFields = {
+            name: { input: document.getElementById('name'), error: document.getElementById('nameError') },
+            email: { input: document.getElementById('email'), error: document.getElementById('emailError') },
+            message: { input: document.getElementById('message'), error: document.getElementById('messageError') },
+        };
+
+        // ── Validation helpers ──
+        const validators = {
+            name: v => v.trim().length >= 2,
+            email: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()),
+            message: v => v.trim().length >= 10,
+        };
+
+        function validateField(key) {
+            const { input, error } = textFields[key];
+            const valid = validators[key](input.value);
+            input.classList.toggle('invalid', !valid);
+            error.classList.toggle('visible', !valid);
+            return valid;
+        }
+
+        function validateAll() {
+            return Object.keys(textFields).map(validateField).every(Boolean);
+        }
+
+        // ── Clear errors on input ──
+        Object.keys(textFields).forEach(key => {
+            textFields[key].input.addEventListener('input', () => {
+                textFields[key].input.classList.remove('invalid');
+                textFields[key].error.classList.remove('visible');
+                hideStatus();
+            });
+        });
+
+        // ── Status display ──
+        function showStatus(type, message) {
+            statusMsg.innerHTML = message;
+            statusMsg.className = `status-msg visible ${type}`;
+        }
+        function hideStatus() {
+            statusMsg.className = 'status-msg';
+        }
+
+        // ── Submit handler ──
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideStatus();
+
+            if (!validateAll()) return;
+
+            // Set loading state
+            submitBtn.classList.add('loading');
+            submitBtn.disabled = true;
+
+            const payload = {
+                name: textFields.name.input.value.trim(),
+                email: textFields.email.input.value.trim().toLowerCase(),
+                company: document.getElementById('company').value.trim(),
+                budget: document.getElementById('budget').value,
+                projectType: document.getElementById('projectType').value,
+                urgency: document.getElementById('urgency').value,
+                message: textFields.message.input.value.trim(),
+                source: 'website-form',
+            };
+
+            try {
+                const res = await fetch(WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+
+                const data = await res.json().catch(() => null);
+
+                if (res.ok) {
+                    const msg = data?.message
+                        ? data.message
+                        : 'Thank you! Your inquiry has been received. I will get back to you within 24 hours.';
+                    showStatus('success', `✅ ${msg}`);
+                    form.reset();
+                } else {
+                    const errMsg = data?.message || `Server error (${res.status}). Please try again.`;
+                    showStatus('error', `❌ ${errMsg}`);
+                }
+            } catch (err) {
+                console.error('Submission error:', err);
+                showStatus('error', '❌ Could not reach the server. Please check your connection and try again.');
+            } finally {
+                submitBtn.classList.remove('loading');
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+
+</html>

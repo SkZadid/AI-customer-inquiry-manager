@@ -1,0 +1,406 @@
+{
+    "name": "AI Customer Inquiry Manager",
+    "nodes": [
+        {
+            "id": "webhook-1",
+            "name": "Customer Inquiry Webhook",
+            "parameters": {
+                "httpMethod": "POST",
+                "options": {},
+                "path": "customer-inquiry",
+                "responseMode": "responseNode"
+            },
+            "position": [
+                0,
+                0
+            ],
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 2
+        },
+        {
+            "id": "set-normalize",
+            "name": "Normalize Input",
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "a1",
+                            "name": "customerName",
+                            "type": "string",
+                            "value": "={{ $json.body.name }}"
+                        },
+                        {
+                            "id": "a2",
+                            "name": "customerEmail",
+                            "type": "string",
+                            "value": "={{ $json.body.email }}"
+                        },
+                        {
+                            "id": "a3",
+                            "name": "customerMessage",
+                            "type": "string",
+                            "value": "={{ $json.body.message }}"
+                        },
+                        {
+                            "id": "a4",
+                            "name": "timestamp",
+                            "type": "string",
+                            "value": "={{ $now.toISO() }}"
+                        }
+                    ]
+                },
+                "mode": "manual",
+                "options": {}
+            },
+            "position": [
+                220,
+                0
+            ],
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4
+        },
+        {
+            "id": "http-ollama",
+            "name": "Ollama AI Analysis",
+            "parameters": {
+                "jsonBody": "={\n  \"model\": \"mistral\",\n  \"prompt\": \"You are a customer inquiry classifier. Analyze the following customer message and respond with ONLY valid JSON, no extra text.\\n\\nCustomer message: {{ $json.customerMessage }}\\n\\nRespond with this exact JSON structure:\\n{\\\"category\\\": \\\"<Sales|Support|Partnership|Spam>\\\", \\\"sentiment\\\": \\\"<Positive|Neutral|Negative>\\\", \\\"reply\\\": \\\"<professional reply, max 80 words>\\\"}\\n\\nRules:\\n- category must be exactly one of: Sales, Support, Partnership, Spam\\n- sentiment must be exactly one of: Positive, Neutral, Negative\\n- reply must be professional and under 80 words\\n- Output ONLY the JSON object, nothing else\",\n  \"stream\": false\n}",
+                "method": "POST",
+                "options": {},
+                "sendBody": true,
+                "specifyBody": "json",
+                "url": "http://localhost:11434/api/generate"
+            },
+            "position": [
+                440,
+                0
+            ],
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2
+        },
+        {
+            "id": "set-parse",
+            "name": "Parse AI Response",
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "b1",
+                            "name": "customerName",
+                            "type": "string",
+                            "value": "={{ $('Normalize Input').item.json.customerName }}"
+                        },
+                        {
+                            "id": "b2",
+                            "name": "customerEmail",
+                            "type": "string",
+                            "value": "={{ $('Normalize Input').item.json.customerEmail }}"
+                        },
+                        {
+                            "id": "b3",
+                            "name": "customerMessage",
+                            "type": "string",
+                            "value": "={{ $('Normalize Input').item.json.customerMessage }}"
+                        },
+                        {
+                            "id": "b4",
+                            "name": "timestamp",
+                            "type": "string",
+                            "value": "={{ $('Normalize Input').item.json.timestamp }}"
+                        },
+                        {
+                            "id": "b5",
+                            "name": "category",
+                            "type": "string",
+                            "value": "={{ JSON.parse($json.response.match(/\\{[\\s\\S]*\\}/)[0]).category }}"
+                        },
+                        {
+                            "id": "b6",
+                            "name": "sentiment",
+                            "type": "string",
+                            "value": "={{ JSON.parse($json.response.match(/\\{[\\s\\S]*\\}/)[0]).sentiment }}"
+                        },
+                        {
+                            "id": "b7",
+                            "name": "aiReply",
+                            "type": "string",
+                            "value": "={{ JSON.parse($json.response.match(/\\{[\\s\\S]*\\}/)[0]).reply }}"
+                        }
+                    ]
+                },
+                "mode": "manual",
+                "options": {}
+            },
+            "position": [
+                660,
+                0
+            ],
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4
+        },
+        {
+            "id": "set-logic",
+            "name": "Apply Business Logic",
+            "parameters": {
+                "assignments": {
+                    "assignments": [
+                        {
+                            "id": "c1",
+                            "name": "priority",
+                            "type": "string",
+                            "value": "={{ $json.sentiment === 'Negative' ? 'High' : ($json.category === 'Sales' ? 'Medium' : 'Low') }}"
+                        },
+                        {
+                            "id": "c2",
+                            "name": "status",
+                            "type": "string",
+                            "value": "={{ $json.category === 'Spam' ? 'Archived' : ($json.sentiment === 'Negative' ? 'Escalated' : 'New') }}"
+                        }
+                    ]
+                },
+                "includeOtherFields": true,
+                "mode": "manual",
+                "options": {}
+            },
+            "position": [
+                880,
+                0
+            ],
+            "type": "n8n-nodes-base.set",
+            "typeVersion": 3.4
+        },
+        {
+            "id": "sheets-save",
+            "name": "Save to Google Sheets",
+            "parameters": {
+                "columns": {
+                    "mappingMode": "defineBelow",
+                    "value": {
+                        "Timestamp": "={{ $json.timestamp }}",
+                        "Name": "={{ $json.customerName }}",
+                        "Email": "={{ $json.customerEmail }}",
+                        "Message": "={{ $json.customerMessage }}",
+                        "Category": "={{ $json.category }}",
+                        "Sentiment": "={{ $json.sentiment }}",
+                        "Priority": "={{ $json.priority }}",
+                        "Status": "={{ $json.status }}",
+                        "AI Reply": "={{ $json.aiReply }}"
+                    }
+                },
+                "documentId": {
+                    "__rl": true,
+                    "mode": "list",
+                    "value": ""
+                },
+                "operation": "appendOrUpdate",
+                "options": {},
+                "sheetName": {
+                    "__rl": true,
+                    "mode": "list",
+                    "value": ""
+                }
+            },
+            "position": [
+                1100,
+                0
+            ],
+            "type": "n8n-nodes-base.googleSheets",
+            "typeVersion": 4.5
+        },
+        {
+            "id": "if-negative",
+            "name": "Check Negative Sentiment",
+            "parameters": {
+                "conditions": {
+                    "combinator": "and",
+                    "conditions": [
+                        {
+                            "id": "cond1",
+                            "leftValue": "={{ $json.sentiment }}",
+                            "operator": {
+                                "operation": "equals",
+                                "type": "string"
+                            },
+                            "rightValue": "Negative"
+                        }
+                    ],
+                    "options": {
+                        "caseSensitive": false,
+                        "leftValue": "",
+                        "typeValidation": "loose",
+                        "version": 2
+                    }
+                },
+                "options": {}
+            },
+            "position": [
+                1320,
+                0
+            ],
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 2.2
+        },
+        {
+            "id": "email-reply",
+            "name": "Send Customer Reply",
+            "parameters": {
+                "fromEmail": "noreply@yourdomain.com",
+                "message": "=<p>Dear {{ $('Apply Business Logic').item.json.customerName }},</p><p>{{ $('Apply Business Logic').item.json.aiReply }}</p><p>Best regards,<br>Customer Support Team</p>",
+                "options": {},
+                "subject": "Re: Your Inquiry — We've received your message",
+                "toEmail": "={{ $('Apply Business Logic').item.json.customerEmail }}"
+            },
+            "position": [
+                1540,
+                -120
+            ],
+            "type": "n8n-nodes-base.emailSend",
+            "typeVersion": 2.1
+        },
+        {
+            "id": "email-alert",
+            "name": "Send Internal Alert",
+            "parameters": {
+                "fromEmail": "alerts@yourdomain.com",
+                "message": "=<h3>High Priority Customer Alert</h3><p><strong>Customer:</strong> {{ $('Apply Business Logic').item.json.customerName }} ({{ $('Apply Business Logic').item.json.customerEmail }})</p><p><strong>Category:</strong> {{ $('Apply Business Logic').item.json.category }}</p><p><strong>Sentiment:</strong> {{ $('Apply Business Logic').item.json.sentiment }}</p><p><strong>Message:</strong> {{ $('Apply Business Logic').item.json.customerMessage }}</p><p><strong>AI Reply Sent:</strong> {{ $('Apply Business Logic').item.json.aiReply }}</p>",
+                "options": {},
+                "subject": "=⚠️ HIGH PRIORITY — Negative Sentiment from {{ $('Apply Business Logic').item.json.customerName }}",
+                "toEmail": "admin@yourdomain.com"
+            },
+            "position": [
+                1540,
+                120
+            ],
+            "type": "n8n-nodes-base.emailSend",
+            "typeVersion": 2.1
+        },
+        {
+            "id": "respond-webhook",
+            "name": "Respond to Customer",
+            "parameters": {
+                "options": {
+                    "responseHeaders": {
+                        "entries": [
+                            {
+                                "name": "Access-Control-Allow-Origin",
+                                "value": "*"
+                            }
+                        ]
+                    }
+                },
+                "respondWith": "json",
+                "responseBody": "={\n  \"success\": true,\n  \"reply\": \"{{ $('Apply Business Logic').item.json.aiReply }}\",\n  \"category\": \"{{ $('Apply Business Logic').item.json.category }}\"\n}"
+            },
+            "position": [
+                1760,
+                -120
+            ],
+            "type": "n8n-nodes-base.respondToWebhook",
+            "typeVersion": 1.1
+        }
+    ],
+    "connections": {
+        "Customer Inquiry Webhook": {
+            "main": [
+                [
+                    {
+                        "index": 0,
+                        "node": "Normalize Input",
+                        "type": "main"
+                    }
+                ]
+            ]
+        },
+        "Normalize Input": {
+            "main": [
+                [
+                    {
+                        "index": 0,
+                        "node": "Ollama AI Analysis",
+                        "type": "main"
+                    }
+                ]
+            ]
+        },
+        "Ollama AI Analysis": {
+            "main": [
+                [
+                    {
+                        "index": 0,
+                        "node": "Parse AI Response",
+                        "type": "main"
+                    }
+                ]
+            ]
+        },
+        "Parse AI Response": {
+            "main": [
+                [
+                    {
+                        "index": 0,
+                        "node": "Apply Business Logic",
+                        "type": "main"
+                    }
+                ]
+            ]
+        },
+        "Apply Business Logic": {
+            "main": [
+                [
+                    {
+                        "index": 0,
+                        "node": "Save to Google Sheets",
+                        "type": "main"
+                    }
+                ]
+            ]
+        },
+        "Save to Google Sheets": {
+            "main": [
+                [
+                    {
+                        "index": 0,
+                        "node": "Check Negative Sentiment",
+                        "type": "main"
+                    }
+                ]
+            ]
+        },
+        "Check Negative Sentiment": {
+            "main": [
+                [
+                    {
+                        "index": 0,
+                        "node": "Send Customer Reply",
+                        "type": "main"
+                    },
+                    {
+                        "index": 0,
+                        "node": "Send Internal Alert",
+                        "type": "main"
+                    }
+                ],
+                [
+                    {
+                        "index": 0,
+                        "node": "Send Customer Reply",
+                        "type": "main"
+                    }
+                ]
+            ]
+        },
+        "Send Customer Reply": {
+            "main": [
+                [
+                    {
+                        "index": 0,
+                        "node": "Respond to Customer",
+                        "type": "main"
+                    }
+                ]
+            ]
+        }
+    },
+    "settings": {
+        "executionOrder": "v1"
+    }
+}

@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard — AI Customer Inquiry Manager</title>
+    <meta name="description"
+        content="Admin dashboard to monitor, filter, and visualize AI-processed customer inquiries.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <style>
+        /* ─── Reset ─── */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0b0d17;
+            --surface: #12152a;
+            --surface-2: #1a1e38;
+            --border: rgba(255, 255, 255, 0.07);
+            --accent: #7c5bf5;
+            --accent-soft: rgba(124, 91, 245, 0.15);
+            --cyan: #22d3ee;
+            --green: #34d399;
+            --amber: #fbbf24;
+            --rose: #f87171;
+            --text: #e8e6f0;
+            --text-muted: #7a7895;
+            --radius: 14px;
+            --transition: 0.25s ease;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ─── Top Bar ─── */
+        .topbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(12px);
+        }
+
+        .topbar .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1.15rem;
+        }
+
+        .topbar .brand-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent), var(--cyan));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .topbar .brand-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: #fff;
+        }
+
+        .topbar .badge {
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            letter-spacing: 0.03em;
+        }
+
+        /* ─── Main Layout ─── */
+        .main {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 28px 32px 48px;
+        }
+
+        /* ─── Stat Cards ─── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px 24px;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            border-color: rgba(255, 255, 255, 0.14);
+            transform: translateY(-2px);
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .stat-card .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .stat-card .stat-sub {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            filter: blur(40px);
+            opacity: 0.18;
+            pointer-events: none;
+        }
+
+        .stat-card.purple::after {
+            background: var(--accent);
+        }
+
+        .stat-card.cyan::after {
+            background: var(--cyan);
+        }
+
+        .stat-card.green::after {
+            background: var(--green);
+        }
+
+        .stat-card.rose::after {
+            background: var(--rose);
+        }
+
+        /* ─── Section Panels ─── */
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .panel-title {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        /* ─── Charts Row ─── */
+        .charts-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ─── Filters ─── */
+        .filters {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-family: inherit;
+            font-size: 0.82rem;
+            color: var(--text);
+            outline: none;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .filter-select:hover {
+            border-color: var(--accent);
+        }
+
+        .filter-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent-soft);
+        }
+
+        /* ─── Data Table ─── */
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.84rem;
+        }
+
+        thead th {
+            text-align: left;
+            padding: 12px 14px;
+            font-weight: 600;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        tbody tr {
+            transition: var(--transition);
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.025);
+        }
+
+        tbody td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+            max-width: 260px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* ─── Badges ─── */
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .badge.sales {
+            background: rgba(124, 91, 245, 0.15);
+            color: #a78bfa;
+        }
+
+        .badge.support {
+            background: rgba(34, 211, 238, 0.15);
+            color: #67e8f9;
+        }
+
+        .badge.partnership {
+            background: rgba(52, 211, 153, 0.15);
+            color: #6ee7b7;
+        }
+
+        .badge.spam {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-muted);
+        }
+
+        .badge.positive {
+            background: rgba(52, 211, 153, 0.15);
+            color: var(--green);
+        }
+
+        .badge.neutral {
+            background: rgba(251, 191, 36, 0.12);
+            color: var(--amber);
+        }
+
+        .badge.negative {
+            background: rgba(248, 113, 113, 0.15);
+            color: var(--rose);
+        }
+
+        .badge.high {
+            background: rgba(248, 113, 113, 0.15);
+            color: var(--rose);
+        }
+
+        .badge.medium {
+            background: rgba(251, 191, 36, 0.12);
+            color: var(--amber);
+        }
+
+        .badge.low {
+            background: rgba(52, 211, 153, 0.15);
+            color: var(--green);
+        }
+
+        /* ─── Loading Skeleton ─── */
+        .skeleton-line {
+            height: 14px;
+            border-radius: 6px;
+            background: linear-gradient(90deg, var(--surface-2) 25%, #232745 50%, var(--surface-2) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            to {
+                background-position: -200% 0;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 24px;
+            color: var(--text-muted);
+        }
+
+        .empty-state svg {
+            width: 48px;
+            height: 48px;
+            fill: var(--text-muted);
+            opacity: 0.4;
+            margin-bottom: 12px;
+        }
+
+        .empty-state p {
+            font-size: 0.9rem;
+        }
+
+        /* ─── Config Banner ─── */
+        .config-banner {
+            background: var(--accent-soft);
+            border: 1px solid rgba(124, 91, 245, 0.3);
+            border-radius: 10px;
+            padding: 14px 20px;
+            margin-bottom: 24px;
+            font-size: 0.84rem;
+            color: #c4b5fd;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .config-banner svg {
+            width: 18px;
+            height: 18px;
+            fill: #c4b5fd;
+            flex-shrink: 0;
+        }
+
+        .config-banner a {
+            color: var(--accent);
+            text-decoration: underline;
+        }
+
+        .config-banner.hidden {
+            display: none;
+        }
+
+        /* ─── Responsive ─── */
+        @media (max-width: 768px) {
+            .topbar {
+                padding: 14px 16px;
+            }
+
+            .main {
+                padding: 20px 16px;
+            }
+
+            .charts-row {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ═══ Top Bar ═══ -->
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M3 13h2v-2H3v2m0 4h2v-2H3v2m0-8h2V7H3v2m4 4h14v-2H7v2m0 4h14v-2H7v2M7 7v2h14V7H7" />
+                </svg>
+            </div>
+            AI Inquiry Dashboard
+        </div>
+        <span class="badge">Live Data</span>
+    </header>
+
+    <!-- ═══ Main Content ═══ -->
+    <main class="main">
+
+        <!-- Config Banner (shown when no sheet URL configured) -->
+        <div class="config-banner" id="configBanner">
+            <svg viewBox="0 0 24 24">
+                <path
+                    d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2m-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9" />
+            </svg>
+            <span>Set your Google Sheet CSV URL in the <code>SHEET_CSV_URL</code> constant to load live data. <a
+                    href="#setup">See README for instructions.</a></span>
+        </div>
+
+        <!-- ── Stat Cards ── -->
+        <section class="stats-grid" id="statsGrid">
+            <div class="stat-card purple">
+                <div class="stat-label">Total Inquiries</div>
+                <div class="stat-value" id="statTotal">—</div>
+                <div class="stat-sub">All time</div>
+            </div>
+            <div class="stat-card cyan">
+                <div class="stat-label">Sales</div>
+                <div class="stat-value" id="statSales">—</div>
+                <div class="stat-sub" id="statSalesPct"></div>
+            </div>
+            <div class="stat-card green">
+                <div class="stat-label">Support</div>
+                <div class="stat-value" id="statSupport">—</div>
+                <div class="stat-sub" id="statSupportPct"></div>
+            </div>
+            <div class="stat-card rose">
+                <div class="stat-label">High Priority</div>
+                <div class="stat-value" id="statHighPriority">—</div>
+                <div class="stat-sub">Negative sentiment</div>
+            </div>
+        </section>
+
+        <!-- ── Charts ── -->
+        <section class="charts-row">
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">Category Distribution</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+            </div>
+            <div class="panel">
+                <div class="panel-header">
+                    <span class="panel-title">Sentiment Analysis</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="sentimentChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Data Table ── -->
+        <section class="panel">
+            <div class="panel-header">
+                <span class="panel-title">Recent Inquiries</span>
+                <div class="filters">
+                    <select class="filter-select" id="filterCategory">
+                        <option value="">All Categories</option>
+                        <option value="Sales">Sales</option>
+                        <option value="Support">Support</option>
+                        <option value="Partnership">Partnership</option>
+                        <option value="Spam">Spam</option>
+                    </select>
+                    <select class="filter-select" id="filterSentiment">
+                        <option value="">All Sentiments</option>
+                        <option value="Positive">Positive</option>
+                        <option value="Neutral">Neutral</option>
+                        <option value="Negative">Negative</option>
+                    </select>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Message</th>
+                            <th>Category</th>
+                            <th>Sentiment</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr>
+                            <td colspan="8" class="empty-state">
+                                <p>Loading data...</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // ════════════════════════════════════════════════════════════════
+        //  CONFIGURATION
+        //  Replace with your published Google Sheet CSV URL.
+        //  Steps: Google Sheets → File → Share → Publish to web →
+        //         Select your sheet tab → CSV → Publish → Copy link
+        // ════════════════════════════════════════════════════════════════
+        const SHEET_CSV_URL = '';  // paste your published CSV URL here
+
+        // ── State ──
+        let allData = [];
+        let categoryChart, sentimentChart;
+
+        // ── Parse CSV ──
+        function parseCSV(csv) {
+            const lines = csv.trim().split('\n');
+            if (lines.length < 2) return [];
+            const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+            return lines.slice(1).map(line => {
+                const values = [];
+                let current = '';
+                let inQuotes = false;
+                for (const ch of line) {
+                    if (ch === '"') { inQuotes = !inQuotes; }
+                    else if (ch === ',' && !inQuotes) { values.push(current.trim()); current = ''; }
+                    else { current += ch; }
+                }
+                values.push(current.trim());
+                const obj = {};
+                headers.forEach((h, i) => { obj[h] = values[i] || ''; });
+                return obj;
+            });
+        }
+
+        // ── Map row to standard keys ──
+        function normalizeRow(row) {
+            // Attempt to match common header names
+            return {
+                timestamp: row['Timestamp'] || row['timestamp'] || row['Date'] || '',
+                name: row['Name'] || row['name'] || '',
+                email: row['Email'] || row['email'] || '',
+                message: row['Message'] || row['message'] || '',
+                category: row['Category'] || row['category'] || '',
+                sentiment: row['Sentiment'] || row['sentiment'] || '',
+                priority: row['Priority'] || row['priority'] || '',
+                status: row['Status'] || row['status'] || '',
+                reply: row['AI Reply'] || row['ai_reply'] || row['Reply'] || '',
+            };
+        }
+
+        // ── Count helper ──
+        function countBy(arr, key, value) {
+            return arr.filter(r => r[key]?.toLowerCase() === value.toLowerCase()).length;
+        }
+
+        // ── Update stats ──
+        function updateStats(data) {
+            const total = data.length;
+            const sales = countBy(data, 'category', 'Sales');
+            const support = countBy(data, 'category', 'Support');
+            const high = countBy(data, 'priority', 'High');
+
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statSales').textContent = sales;
+            document.getElementById('statSalesPct').textContent = total ? `${((sales / total) * 100).toFixed(0)}% of total` : '';
+            document.getElementById('statSupport').textContent = support;
+            document.getElementById('statSupportPct').textContent = total ? `${((support / total) * 100).toFixed(0)}% of total` : '';
+            document.getElementById('statHighPriority').textContent = high;
+        }
+
+        // ── Chart colors ──
+        const COLORS = {
+            Sales: '#a78bfa',
+            Support: '#67e8f9',
+            Partnership: '#6ee7b7',
+            Spam: '#6b7280',
+            Positive: '#34d399',
+            Neutral: '#fbbf24',
+            Negative: '#f87171',
+        };
+
+        // ── Render charts ──
+        function renderCharts(data) {
+            const catCounts = {};
+            const sentCounts = {};
+            data.forEach(r => {
+                const cat = r.category || 'Unknown';
+                const sent = r.sentiment || 'Unknown';
+                catCounts[cat] = (catCounts[cat] || 0) + 1;
+                sentCounts[sent] = (sentCounts[sent] || 0) + 1;
+            });
+
+            const chartDefaults = {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: '#9d99b3', font: { family: 'Inter', size: 12 }, padding: 16, usePointStyle: true, pointStyleWidth: 10 },
+                    },
+                },
+            };
+
+            // Destroy old charts if they exist
+            if (categoryChart) categoryChart.destroy();
+            if (sentimentChart) sentimentChart.destroy();
+
+            categoryChart = new Chart(document.getElementById('categoryChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(catCounts),
+                    datasets: [{
+                        data: Object.values(catCounts),
+                        backgroundColor: Object.keys(catCounts).map(k => COLORS[k] || '#6b7280'),
+                        borderWidth: 0,
+                        hoverOffset: 6,
+                    }],
+                },
+                options: { ...chartDefaults, cutout: '62%' },
+            });
+
+            sentimentChart = new Chart(document.getElementById('sentimentChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(sentCounts),
+                    datasets: [{
+                        data: Object.values(sentCounts),
+                        backgroundColor: Object.keys(sentCounts).map(k => COLORS[k] || '#6b7280'),
+                        borderWidth: 0,
+                        hoverOffset: 6,
+                    }],
+                },
+                options: { ...chartDefaults, cutout: '62%' },
+            });
+        }
+
+        // ── Render table ──
+        function renderTable(data) {
+            const tbody = document.getElementById('tableBody');
+
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text-muted);">No inquiries match the current filters.</td></tr>`;
+                return;
+            }
+
+            // Show most recent first
+            const sorted = [...data].reverse();
+
+            tbody.innerHTML = sorted.map(r => {
+                const catClass = (r.category || '').toLowerCase();
+                const sentClass = (r.sentiment || '').toLowerCase();
+                const prioClass = (r.priority || '').toLowerCase();
+                const ts = r.timestamp ? new Date(r.timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
+                return `<tr>
+            <td>${ts}</td>
+            <td>${escHtml(r.name)}</td>
+            <td>${escHtml(r.email)}</td>
+            <td title="${escHtml(r.message)}">${escHtml(r.message)}</td>
+            <td><span class="badge ${catClass}">${escHtml(r.category || '—')}</span></td>
+            <td><span class="badge ${sentClass}">${escHtml(r.sentiment || '—')}</span></td>
+            <td><span class="badge ${prioClass}">${escHtml(r.priority || '—')}</span></td>
+            <td>${escHtml(r.status || '—')}</td>
+        </tr>`;
+            }).join('');
+        }
+
+        function escHtml(str) {
+            const el = document.createElement('span');
+            el.textContent = str || '';
+            return el.innerHTML;
+        }
+
+        // ── Filters ──
+        const filterCat = document.getElementById('filterCategory');
+        const filterSent = document.getElementById('filterSentiment');
+
+        function applyFilters() {
+            let filtered = allData;
+            const cat = filterCat.value;
+            const sent = filterSent.value;
+            if (cat) filtered = filtered.filter(r => r.category === cat);
+            if (sent) filtered = filtered.filter(r => r.sentiment === sent);
+            renderTable(filtered);
+            updateStats(filtered);
+            renderCharts(filtered);
+        }
+
+        filterCat.addEventListener('change', applyFilters);
+        filterSent.addEventListener('change', applyFilters);
+
+        // ── Fetch & Initialize ──
+        async function init() {
+            if (!SHEET_CSV_URL) {
+                document.getElementById('configBanner').classList.remove('hidden');
+                loadDemoData();
+                return;
+            }
+            document.getElementById('configBanner').classList.add('hidden');
+
+            try {
+                const res = await fetch(SHEET_CSV_URL);
+                if (!res.ok) throw new Error('Failed to fetch sheet data');
+                const csv = await res.text();
+                const raw = parseCSV(csv);
+                allData = raw.map(normalizeRow);
+                applyFilters();
+            } catch (err) {
+                console.error('Data fetch error:', err);
+                document.getElementById('tableBody').innerHTML =
+                    `<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--rose);">Failed to load data. Check your Google Sheet CSV URL.</td></tr>`;
+            }
+        }
+
+        // ── Demo data (used when no sheet URL configured) ──
+        function loadDemoData() {
+            allData = [
+                { timestamp: '2026-02-25T10:00:00Z', name: 'Alice Johnson', email: 'alice@example.com', message: 'I would like to discuss a bulk purchase for our company.', category: 'Sales', sentiment: 'Positive', priority: 'Medium', status: 'New', reply: '' },
+                { timestamp: '2026-02-25T09:45:00Z', name: 'Bob Smith', email: 'bob@example.com', message: 'Your product broke after one day. Very disappointed!', category: 'Support', sentiment: 'Negative', priority: 'High', status: 'New', reply: '' },
+                { timestamp: '2026-02-25T09:30:00Z', name: 'Carol Lee', email: 'carol@example.com', message: 'We are interested in a strategic partnership opportunity.', category: 'Partnership', sentiment: 'Positive', priority: 'Medium', status: 'New', reply: '' },
+                { timestamp: '2026-02-25T09:15:00Z', name: 'Dave Brown', email: 'dave@example.com', message: 'How do I reset my account password? I forgot it.', category: 'Support', sentiment: 'Neutral', priority: 'Low', status: 'New', reply: '' },
+                { timestamp: '2026-02-25T09:00:00Z', name: 'Eve Davis', email: 'eve@example.com', message: 'Click here for free gift cards and prizes!!! Act now!', category: 'Spam', sentiment: 'Neutral', priority: 'Low', status: 'Archived', reply: '' },
+                { timestamp: '2026-02-24T16:30:00Z', name: 'Frank Miller', email: 'frank@example.com', message: 'Can you send me a quote for 500 units of your enterprise plan?', category: 'Sales', sentiment: 'Positive', priority: 'Medium', status: 'New', reply: '' },
+                { timestamp: '2026-02-24T15:20:00Z', name: 'Grace Kim', email: 'grace@example.com', message: 'This is the worst customer service I have ever experienced.', category: 'Support', sentiment: 'Negative', priority: 'High', status: 'Escalated', reply: '' },
+                { timestamp: '2026-02-24T14:10:00Z', name: 'Henry Wilson', email: 'henry@example.com', message: 'I have a general question about your return policy.', category: 'Support', sentiment: 'Neutral', priority: 'Low', status: 'New', reply: '' },
+            ];
+            applyFilters();
+        }
+
+        init();
+    </script>
+</body>
+
+</html>
